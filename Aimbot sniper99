@@ -1,0 +1,32 @@
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local head = character:WaitForChild("Head")
+
+local function aimAtTarget(targetPosition)
+    local currentPosition = head.Position
+    local direction = (targetPosition - currentPosition).Unit
+    local lookAtCFrame = CFrame.lookAt(currentPosition, targetPosition)
+    head.CFrame = lookAtCFrame
+end
+
+game:GetService("RunService").Heartbeat:Connect(function()
+    local closestTarget = nil
+    local closestDistance = math.huge
+
+    for i, otherPlayer in pairs(game.Players:GetPlayers()) do
+        if otherPlayer ~= player and otherPlayer.Character and otherPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local targetPosition = otherPlayer.Character.HumanoidRootPart.Position
+            local distance = (head.Position - targetPosition).Magnitude
+
+            if distance < closestDistance then
+                closestTarget = targetPosition
+                closestDistance = distance
+            end
+        end
+    end
+
+    if closestTarget then
+        aimAtTarget(closestTarget)
+    end
+end)
